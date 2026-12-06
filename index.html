@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطعم قوص الجديد | المنيو التفاعلي 3D بالأسعار والمكونات</title>
+    <!-- خط Cairo و Tajawal للغة العربية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- مكتبة الأيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0b0d10;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* خلفية جمالية بتوهج دافئ */
+        .bg-mesh {
+            background-image: 
+                radial-gradient(at 15% 15%, rgba(234, 88, 12, 0.14) 0px, transparent 50%),
+                radial-gradient(at 85% 25%, rgba(245, 158, 11, 0.12) 0px, transparent 50%),
+                radial-gradient(at 50% 85%, rgba(234, 88, 12, 0.08) 0px, transparent 60%);
+        }
+
+        /* ==========================================
+           تنسيقات البطاقات ثلاثية الأبعاد (3D Cards)
+           ========================================== */
+        .perspective-container {
+            perspective: 1200px;
+        }
+
+        .card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.3s ease;
+            will-change: transform;
+            background: linear-gradient(145deg, #1b1f27 0%, #12151b 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 35px -15px rgba(0, 0, 0, 0.75);
+        }
+
+        .card-3d:hover {
+            border-color: rgba(245, 158, 11, 0.45);
+            box-shadow: 
+                0 30px 55px -15px rgba(0, 0, 0, 0.85),
+                0 0 25px rgba(245, 158, 11, 0.18);
+        }
+
+        .layer-z-10 { transform: translateZ(20px); }
+        .layer-z-20 { transform: translateZ(40px); }
+        .layer-z-30 { transform: translateZ(60px); }
+
+        .card-glare {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.16), transparent 65%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 5;
+        }
+
+        .card-3d:hover .card-glare {
+            opacity: 1;
+        }
+
+        @keyframes floatPlate {
+            0%, 100% { transform: translateZ(55px) translateY(0px) rotate(0deg); }
+            50% { transform: translateZ(65px) translateY(-6px) rotate(1.5deg); }
+        }
+
+        .card-3d:hover .plate-float {
+            animation: floatPlate 3s ease-in-out infinite;
+        }
+
+        /* شارة السعر ثلاثية الأبعاد */
+        .price-badge-3d {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            box-shadow: 
+                0 10px 20px rgba(234, 88, 12, 0.45),
+                inset 0 2px 3px rgba(255, 255, 255, 0.4),
+                0 4px 0 #9a3412;
+            transform: translateZ(70px);
+            transition: transform 0.2s ease;
+        }
+
+        .card-3d:hover .price-badge-3d {
+            transform: translateZ(85px) scale(1.06);
+        }
+
+        /* ==========================================
+           مسرح عرض المكونات الواقعية 3D (Food Layer Stack)
+           ========================================== */
+        .food-stage-bg {
+            background: 
+                radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.16) 0%, rgba(17, 21, 29, 0.95) 62%, #0a0c10 100%);
+        }
+
+        .food-layer-node {
+            transition: 
+                transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.35s ease,
+                filter 0.3s ease;
+            will-change: transform, opacity;
+            transform-style: preserve-3d;
+        }
+
+        @keyframes gentleHoverLayer {
+            0%, 100% { margin-top: 0px; }
+            50% { margin-top: -4px; }
+        }
+
+        .layer-floating {
+            animation: gentleHoverLayer 3.4s ease-in-out infinite;
+        }
+
+        /* ظل الطبق أسفل المجسم */
+        .stage-floor-shadow {
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.35) 55%, transparent 75%);
+            transform: rotateX(72deg);
+        }
+
+        /* شريط التمرير المخصص */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #0f1115; }
+        ::-webkit-scrollbar-thumb { background: #2d333f; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-mesh min-h-screen flex flex-col">
+
+    <!-- ==================== الشريط العلوي (Header) ==================== -->
+    <header class="sticky top-0 z-40 bg-[#0b0d10]/85 backdrop-blur-xl border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <!-- الشعار واسم المطعم -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-600/30 text-white text-2xl font-black transform -rotate-3">
+                    <i class="fa-solid fa-fire-flame-curved"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">مطعم قوص الجديد</h1>
+                        <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> مفتوح الآن
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">قوص • شارع الجمهورية — اضغط على أي سندوتش أو وجبة لمشاهدة مكوناته 3D</p>
+                </div>
+            </div>
+
+            <!-- أزرار التنقل بين المنيو ودليل مطاعم مركز قوص -->
+            <div class="hidden lg:flex items-center bg-white/5 p-1 rounded-2xl border border-white/10">
+                <a href="#menuSection" class="px-4 py-2 rounded-xl bg-amber-500 text-black text-xs font-black transition">
+                    <i class="fa-solid fa-utensils ml-1.5"></i>منيو الوجبات 3D
+                </a>
+                <a href="#qousRestaurantsSection" class="px-4 py-2 rounded-xl text-slate-300 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-store text-amber-400"></i>
+                    <span>مطاعم مركز قوص</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px]">6</span>
+                </a>
+            </div>
+
+            <!-- شريط البحث (للديسكتوب) -->
+            <div class="hidden md:flex items-center flex-1 max-w-md mx-6">
+                <div class="relative w-full">
+                    <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input 
+                        type="text" 
+                        id="searchInputDesktop"
+                        oninput="handleSearch(this.value)"
+                        placeholder="ابحث عن برجر، شاورما، حواوشي، كفتة..." 
+                        class="w-full bg-white/5 border border-white/10 focus:border-amber-500 rounded-2xl py-2.5 pr-11 pl-4 text-sm text-white placeholder-slate-400 outline-none transition"
+                    >
+                </div>
+            </div>
+
+            <!-- زر سلة الطلبات -->
+            <button onclick="toggleCartDrawer()" class="relative flex items-center gap-3 bg-gradient-to-l from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold px-4 py-2.5 rounded-2xl shadow-lg shadow-orange-600/25 active:scale-95 transition cursor-pointer">
+                <i class="fa-solid fa-bag-shopping text-lg"></i>
+                <div class="text-right hidden sm:block">
+                    <span class="block text-[11px] text-amber-100 leading-none">سلة الطلبات</span>
+                    <span id="headerTotalPrice" class="text-sm font-black">0 ج.م</span>
+                </div>
+                <span id="cartCountBadge" class="bg-black/40 text-white text-xs font-black w-6 h-6 rounded-full flex items-center justify-center border border-white/20">
+                    0
+                </span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== قسم الترحيب (Hero Banner) ==================== -->
+    <section class="relative pt-7 pb-4 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#1e1610] via-[#171920] to-[#111318] border border-amber-500/20 p-6 sm:p-8 shadow-2xl">
+            <div class="absolute -left-16 -top-16 w-64 h-64 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
+                <div class="text-center lg:text-right max-w-2xl">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-extrabold mb-3">
+                        <i class="fa-solid fa-burger"></i> استكشف مكونات السندوتش والوجبة من الداخل بصور 3D
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-black text-white leading-tight mb-2">
+                        شوف <span class="text-transparent bg-clip-text bg-gradient-to-l from-amber-400 to-orange-500">مكونات وجبتك 3D</span> قبل ما تطلبها!
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        اضغط على أي سندوتش برجر أو شاورما أو طاجن عشان تشوف طبقاته من جوه بصور مجسمة 3D، وتقدر تشيل أو تزود مكونات على ذوقك.
+                    </p>
+                </div>
+
+                <!-- بطاقة ترويجية تفاعلية لبرجر قوص -->
+                <div class="perspective-container w-full max-w-xs">
+                    <div onclick="openIngredientModal(1)" class="card-3d rounded-3xl p-4 text-center relative cursor-pointer group">
+                        <div class="card-glare"></div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-extrabold mb-2 layer-z-20">
+                            👆 اضغط لرؤية البرجر من جوه 3D
+                        </span>
+                        <div class="w-24 h-24 mx-auto my-1 rounded-2xl overflow-hidden border-2 border-amber-500/40 shadow-xl layer-z-30 plate-float">
+                            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80" alt="برجر قوص الملكي" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/300x300/1e293b/f59e0b?text=Qous+Burger'">
+                        </div>
+                        <h3 class="text-base font-black text-white layer-z-20 mt-2">برجر قوص الملكي دبل تشيز</h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5 mb-3 layer-z-10">خبز بريوش + شيدر سايح + لحم مشوي + خس</p>
+                        <div class="inline-flex items-baseline gap-1 px-4 py-1 rounded-2xl price-badge-3d text-white font-black">
+                            <span class="text-lg">115</span>
+                            <span class="text-xs font-bold">ج.م</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== شريط الفلاتر والبحث ==================== -->
+    <section class="sticky top-20 z-30 bg-[#0b0d10]/90 backdrop-blur-lg py-3.5 px-4 sm:px-6 lg:px-8 border-b border-white/5">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+            <!-- بحث الموبايل -->
+            <div class="relative md:hidden">
+                <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input 
+                    type="text" 
+                    id="searchInputMobile"
+                    oninput="handleSearch(this.value)"
+                    placeholder="ابحث في المنيو (برجر، شاورما، كفتة...)" 
+                    class="w-full bg-white/5 border border-white/10 focus:border-amber-500 rounded-2xl py-2.5 pr-10 pl-4 text-sm text-white placeholder-slate-400 outline-none"
+                >
+            </div>
+
+            <!-- أزرار الأقسام -->
+            <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0"></div>
+
+            <!-- ترتيب السعر -->
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs text-slate-400 hidden sm:inline">ترتيب:</span>
+                <select id="sortSelect" onchange="renderMenu()" class="bg-[#161920] border border-white/10 text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 outline-none focus:border-amber-500 cursor-pointer">
+                    <option value="default">الأكثر طلباً</option>
+                    <option value="price-asc">السعر: من الأقل للأعلى</option>
+                    <option value="price-desc">السعر: من الأعلى للأقل</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== شبكة عرض الوجبات 3D ==================== -->
+    <main id="menuSection" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h3 id="currentSectionTitle" class="text-xl sm:text-2xl font-black text-white">جميع الوجبات والسندوتشات</h3>
+                <p class="text-xs text-slate-400 mt-0.5">اضغط على أي صنف لرؤية مكوناته الداخلية بصور 3D مجسمة وتخصيص طلبك</p>
+            </div>
+            <span id="itemsCountLabel" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white/5 text-slate-300 border border-white/10"></span>
+        </div>
+
+        <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7"></div>
+
+        <div id="emptyState" class="hidden text-center py-16">
+            <div class="w-20 h-20 mx-auto rounded-full bg-white/5 flex items-center justify-center text-3xl text-slate-500 mb-4">
+                <i class="fa-solid fa-utensils"></i>
+            </div>
+            <h4 class="text-lg font-bold text-white mb-1">لم نجد وجبات مطابقة لبحثك</h4>
+            <p class="text-sm text-slate-400 mb-4">جرب البحث بكلمة أخرى أو استعرض جميع الأقسام</p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-amber-500 text-black font-bold text-sm hover:bg-amber-400 transition cursor-pointer">
+                عرض كل المنيو
+            </button>
+        </div>
+    </main>
+
+    <!-- ==================== قسم دليل مطاعم مركز قوص - محافظة قنا ==================== -->
+    <section id="qousRestaurantsSection" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 border-t border-white/10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-extrabold mb-2">
+                    <i class="fa-solid fa-location-dot"></i> دليل المطاعم في مركز قوص • محافظة قنا
+                </span>
+                <h3 class="text-2xl sm:text-3xl font-black text-white">أشهر مطاعم مركز قوص</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">قائمة بأبرز المطاعم المتواجدة في مدينة قوص وقراها بالـ عناوين وأرقام التوصيل</p>
+            </div>
+
+            <!-- فلتر سريع لمطاعم قوص -->
+            <div class="relative w-full md:w-72">
+                <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input 
+                    type="text" 
+                    id="qousRestaurantSearch"
+                    oninput="renderQousRestaurants(this.value)"
+                    placeholder="ابحث باسم المطعم أو المنطقة في قوص..." 
+                    class="w-full bg-white/5 border border-white/10 focus:border-amber-500 rounded-2xl py-2.5 pr-9 pl-4 text-xs sm:text-sm text-white placeholder-slate-400 outline-none transition"
+                >
+            </div>
+        </div>
+
+        <!-- شبكة بطاقات مطاعم مركز قوص -->
+        <div id="qousRestaurantsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ==================== نافذة عرض مكونات السندوتش / الوجبة من الداخل بصور 3D ==================== -->
+    <div id="ingredientModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-xl overflow-y-auto">
+        <div class="relative w-full max-w-5xl bg-gradient-to-b from-[#171b24] to-[#0e1117] border border-amber-500/35 rounded-3xl shadow-2xl overflow-hidden my-auto">
+            
+            <!-- شريط العنوان العلوي -->
+            <div class="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-white/10 bg-[#12161f]">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-lg shadow-orange-600/30 text-xl">
+                        <i class="fa-solid fa-burger"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 id="modalDishName" class="text-lg sm:text-xl font-black text-white">اسم الوجبة</h3>
+                            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-extrabold">
+                                مكونات الوجبة 3D
+                            </span>
+                        </div>
+                        <p id="modalDishSubtitle" class="text-xs text-slate-400">شاهد طبقات السندوتش الحقيقية من الداخل بصور 3D وخصص إضافاتك</p>
+                    </div>
+                </div>
+                <button onclick="closeIngredientModal()" class="w-10 h-10 rounded-2xl bg-white/5 hover:bg-red-500/20 hover:text-red-400 text-slate-300 flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- جسم النافذة: عمود العرض البصري 3D + عمود المكونات والإضافات -->
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                
+                <!-- العمود الأيمن (7 أعمدة): مسرح العرض الواقعي لمكونات السندوتش 3D -->
+                <div class="lg:col-span-7 food-stage-bg relative min-h-[430px] sm:min-h-[520px] flex flex-col items-center justify-between p-4 sm:p-6 overflow-hidden select-none border-b lg:border-b-0 lg:border-l border-white/10">
+                    
+                    <!-- أزرار التحكم العلوية (فك الطبقات / تجميع السندوتش) -->
+                    <div class="w-full flex items-center justify-between gap-2 z-30">
+                        <div class="inline-flex rounded-xl bg-black/60 p-1 border border-white/10">
+                            <button id="btnModeExploded" onclick="setExplodeLevel(100)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-500 text-black">
+                                <i class="fa-solid fa-layer-group ml-1"></i>تفكيك الطبقات 3D
+                            </button>
+                            <button id="btnModeAssembled" onclick="setExplodeLevel(0)" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-300 hover:text-white">
+                                <i class="fa-solid fa-burger ml-1"></i>تجميع السندوتش
+                            </button>
+                        </div>
+
+                        <span id="modalCaloriesBadge" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            <i class="fa-solid fa-fire"></i> 680 سعرة
+                        </span>
+                    </div>
+
+                    <!-- منطقة عرض صور المكونات المجسمة 3D المتراصة فوق بعضها -->
+                    <div id="foodVisualStage" class="relative w-full flex-1 flex items-center justify-center my-2 perspective-container">
+                        <!-- هالة إضاءة خلفية للمكونات -->
+                        <div class="w-64 h-64 rounded-full bg-amber-500/10 blur-3xl absolute pointer-events-none"></div>
+                        
+                        <!-- الحاوية التي تحتوي على رسومات الطبقات الـ 3D الواقعية -->
+                        <div id="foodLayersCanvas" class="relative w-full max-w-[440px] h-[330px] sm:h-[370px] flex items-center justify-center">
+                            <!-- يتم حقن طبقات السندوتش/الوجبة الـ 3D هنا -->
+                        </div>
+
+                        <!-- ظل على الطاولة أسفل الوجبة -->
+                        <div class="stage-floor-shadow w-64 h-16 absolute bottom-2 pointer-events-none"></div>
+                    </div>
+
+                    <!-- شريط السحب للتحكم التدريجي في المسافة بين الطبقات -->
+                    <div class="w-full max-w-md z-30 bg-black/65 backdrop-blur-md border border-white/10 rounded-2xl px-4 py-3">
+                        <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+                            <span class="text-slate-300"><i class="fa-solid fa-sliders text-amber-400 ml-1"></i>اسحب للتحكم في تفكيك الطبقات:</span>
+                            <span id="explodePercentLabel" class="text-amber-400 font-black">مفكك 100%</span>
+                        </div>
+                        <input 
+                            type="range" 
+                            id="explodeSlider" 
+                            min="0" 
+                            max="100" 
+                            value="100" 
+                            oninput="handleExplodeSlider(this.value)"
+                            class="w-full accent-amber-500 h-2 bg-white/15 rounded-lg cursor-pointer"
+                        >
+                    </div>
+                </div>
+
+                <!-- العمود الأيسر (5 أعمدة): قائمة المكونات القابلة للتخصيص + الإضافات + الحجم -->
+                <div class="lg:col-span-5 p-4 sm:p-6 flex flex-col justify-between bg-[#12161f] max-h-[640px] overflow-y-auto">
+                    <div class="space-y-5">
+                        <!-- 1. المكونات الأساسية داخل الوجبة (مع إمكانية الإزالة/الإبقاء) -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-xs sm:text-sm font-black text-amber-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>المكونات داخل الوجبة (اضغط لتحديد أو إزالة):</span>
+                                </h4>
+                            </div>
+                            <div id="modalIngredientsList" class="space-y-2"></div>
+                        </div>
+
+                        <!-- 2. إضافات خارجية (Extra Toppings) -->
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5 mb-2">
+                                <i class="fa-solid fa-circle-plus"></i>
+                                <span>إضافات لذيذة (تظهر فوراً على المجسم 3D):</span>
+                            </h4>
+                            <div id="modalExtrasList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2"></div>
+                        </div>
+
+                        <!-- 3. اختيار الحجم -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-2">اختر الحجم:</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button id="sizeRegularBtn" onclick="selectModalSize('regular')" class="p-3 rounded-2xl border text-right transition cursor-pointer flex items-center justify-between">
+                                    <div>
+                                        <span class="block text-xs font-black">حجم عادي</span>
+                                        <span id="regularWeightHint" class="text-[10px] text-slate-400">الوزن القياسي</span>
+                                    </div>
+                                    <span id="regularPriceTag" class="text-sm font-black text-amber-400">0 ج.م</span>
+                                </button>
+
+                                <button id="sizeJumboBtn" onclick="selectModalSize('jumbo')" class="p-3 rounded-2xl border text-right transition cursor-pointer flex items-center justify-between">
+                                    <div>
+                                        <span class="block text-xs font-black">حجم جامبو 🔥</span>
+                                        <span class="text-[10px] text-amber-300/80">دبل كمية</span>
+                                    </div>
+                                    <span id="jumboPriceTag" class="text-sm font-black text-amber-400">0 ج.م</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- شريط السعر النهائي وزر الإضافة للسلة -->
+                    <div class="pt-4 mt-4 border-t border-white/10 flex items-center justify-between gap-4">
+                        <div>
+                            <span class="block text-[11px] text-slate-400">الإجمالي بالـ إضافات</span>
+                            <div class="flex items-baseline gap-1">
+                                <span id="modalFinalPrice" class="text-2xl sm:text-3xl font-black text-white">0</span>
+                                <span class="text-xs font-bold text-amber-400">ج.م</span>
+                            </div>
+                        </div>
+                        <button 
+                            onclick="addModalDishToCart()"
+                            class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-black text-sm sm:text-base shadow-lg shadow-orange-600/30 active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer"
+                        >
+                            <i class="fa-solid fa-cart-plus"></i>
+                            <span>أضف للسلة</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== سلة الطلبات الجانبية (Cart Drawer) ==================== -->
+    <div id="cartOverlay" onclick="toggleCartDrawer()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+    <aside id="cartDrawer" class="fixed top-0 left-0 h-full w-full max-w-md bg-[#12151c] border-r border-white/10 z-50 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+        <div class="p-5 border-b border-white/10 flex items-center justify-between bg-[#161a23]">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                    <i class="fa-solid fa-basket-shopping text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-black text-white">سلة طلباتك</h3>
+                    <p class="text-xs text-slate-400">مطعم قوص الجديد</p>
+                </div>
+            </div>
+            <button onclick="toggleCartDrawer()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+        <div class="p-5 border-t border-white/10 bg-[#161a23] space-y-4">
+            <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between text-slate-400">
+                    <span>المجموع الفرعي</span>
+                    <span id="cartSubtotal">0 ج.م</span>
+                </div>
+                <div class="flex justify-between text-slate-400">
+                    <span>خدمة التوصيل داخل قوص</span>
+                    <span id="cartDelivery">20 ج.م</span>
+                </div>
+                <div class="flex justify-between text-lg font-black text-white pt-2 border-t border-white/10">
+                    <span>الإجمالي النهائي</span>
+                    <span id="cartGrandTotal" class="text-amber-400">0 ج.م</span>
+                </div>
+            </div>
+
+            <button id="checkoutBtn" onclick="openCheckoutModal()" disabled class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-600 disabled:opacity-40 disabled:cursor-not-allowed hover:from-amber-400 hover:to-orange-500 text-white font-black text-base shadow-lg shadow-orange-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>تأكيد الطلب الآن</span>
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== نافذة تأكيد الطلب ==================== -->
+    <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="bg-[#161a23] border border-white/10 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-black text-white">إتمام الطلب</h3>
+                <button onclick="closeCheckoutModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="submitOrder(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">الاسم بالكامل</label>
+                    <input type="text" required placeholder="أدخل اسمك" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">رقم الموبايل</label>
+                    <input type="tel" required placeholder="010xxxxxxxx" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">العنوان بالتفصيل (قوص والقرى المجاورة)</label>
+                    <textarea required rows="2" placeholder="مثال: قوص - شارع الجمهورية - بجوار..." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-amber-500"></textarea>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 flex justify-between items-center">
+                    <span class="text-xs text-amber-200 font-bold">المبلغ المطلوب عند الاستلام:</span>
+                    <span id="modalTotalAmount" class="text-lg font-black text-amber-400">0 ج.م</span>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-black text-sm shadow-lg transition cursor-pointer">
+                    <i class="fa-solid fa-check-circle ml-1"></i> إرسال الطلب للمطبخ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- إشعار منبثق (Toast) -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-[#1e232e] border border-amber-500/40 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+                <p id="toastTitle" class="text-xs font-bold text-white">تمت الإضافة للسلة</p>
+                <p id="toastSub" class="text-[11px] text-amber-400 font-semibold"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- تذييل الصفحة -->
+    <footer class="border-t border-white/10 bg-[#08090c] py-8 px-4 mt-12">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right">
+            <div>
+                <h4 class="text-lg font-black text-white">مطعم قوص الجديد للمشويات والسندوتشات</h4>
+                <p class="text-xs text-slate-400 mt-1">قوص، محافظة قنا • خدمة التوصيل السريع يومياً من 12 ظهراً حتى 2 صباحاً</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-amber-400">
+                    <i class="fa-solid fa-phone-volume ml-1.5"></i> 0100-000-0000
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== كود البرمجة ومحرك الرسومات 3D للمكونات ==================== -->
+    <script>
+        // 1. الأقسام
+        const categories = [
+            { id: 'all', name: 'الكل', icon: 'fa-border-all' },
+            { id: 'sandwiches', name: 'سندوتشات وبرجر', icon: 'fa-burger' },
+            { id: 'grills', name: 'مشويات على الفحم', icon: 'fa-fire' },
+            { id: 'tajines', name: 'طواجن صعيدية', icon: 'fa-bowl-food' },
+            { id: 'family', name: 'صواني عائلية', icon: 'fa-users' },
+            { id: 'sides', name: 'مقبلات وعصائر', icon: 'fa-glass-water' }
+        ];
+
+        // 1.5 قائمة أشهر المطاعم في مركز قوص - محافظة قنا
+        const qousRestaurants = [
+            {
+                id: 'r1',
+                name: 'مطعم قوص الجديد للمشويات والسندوتشات',
+                specialty: 'مشويات على الفحم • برجر • طواجن صعيدية',
+                address: 'شارع الجمهورية، مدينة قوص، مركز قوص، محافظة قنا',
+                phone: '01000000000',
+                hours: '12:00 ظهراً - 2:00 صباحاً',
+                rating: '4.9',
+                badge: 'المنيو التفاعلي المتاح حالياً ⭐',
+                featured: true
+            },
+            {
+                id: 'r2',
+                name: 'مطعم الحمزاوي (Elhamzawy Restaurant)',
+                specialty: 'مشويات • وجبات سريعة • أطباق شرقية',
+                address: 'شارع النصر، مدينة قوص، مركز قوص، محافظة قنا',
+                phone: '01110707670',
+                hours: 'مفتوح 24 ساعة',
+                rating: '4.0',
+                badge: 'مفتوح 24 ساعة',
+                featured: false
+            },
+            {
+                id: 'r3',
+                name: 'مطعم زاد بريك (Zad Break)',
+                specialty: 'وجبات سريعة • برجر • بيتزا وكريب',
+                address: 'شارع طريق النصر، مدينة قوص، مركز قوص، محافظة قنا',
+                phone: '01111169916',
+                hours: '9:00 صباحاً - 2:00 صباحاً',
+                rating: '3.6',
+                badge: 'شارع النصر',
+                featured: false
+            },
+            {
+                id: 'r4',
+                name: 'مطعم وكافيه فول السندلاوي',
+                specialty: 'مأكولات شعبية • فول وفلافل • إفطار وعشاء',
+                address: 'الكلالسة، مركز قوص، محافظة قنا',
+                phone: '01122373002',
+                hours: 'مفتوح 24 ساعة',
+                rating: '3.9',
+                badge: 'الكلالسة - قوص',
+                featured: false
+            },
+            {
+                id: 'r5',
+                name: 'مطعم أبو محمود',
+                specialty: 'مأكولات مصرية وشعبية ووجبات سريعة',
+                address: 'المسيد، مركز قوص، محافظة قنا',
+                phone: '01065603583',
+                hours: '6:00 صباحاً - 12:00 منتصف الليل',
+                rating: '3.7',
+                badge: 'المسيد - قوص',
+                featured: false
+            },
+            {
+                id: 'r6',
+                name: 'مطعم الترامسي',
+                specialty: 'مشويات ووجبات بلدي',
+                address: 'أبو عباس، مدينة قوص، مركز قوص، محافظة قنا',
+                phone: '',
+                hours: 'يومياً',
+                rating: '5.0',
+                badge: 'أبو عباس - قوص',
+                featured: false
+            }
+        ];
+
+        // 2. مكتبة رسومات 3D واقعية وعالية التفاصيل لكل مكون (Custom 3D-Shaded Food Layer SVGs)
+        const foodArt3D = {
+            // خبز بريوش علوي بالسمسم
+            bunTop: `
+                <svg viewBox="0 0 280 95" class="w-full h-full drop-shadow-[0_14px_14px_rgba(0,0,0,0.65)]">
+                    <defs>
+                        <radialGradient id="bunTopGrad" cx="42%" cy="28%" r="68%">
+                            <stop offset="0%" stop-color="#fde68a"/>
+                            <stop offset="35%" stop-color="#f59e0b"/>
+                            <stop offset="78%" stop-color="#b45309"/>
+                            <stop offset="100%" stop-color="#78350f"/>
+                        </radialGradient>
+                        <linearGradient id="bunRim" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fcd34d"/>
+                            <stop offset="100%" stop-color="#92400e"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- قبة الخبز -->
+                    <path d="M22,74 C22,22 72,8 140,8 C208,8 258,22 258,74 C258,84 225,88 140,88 C55,88 22,84 22,74 Z" fill="url(#bunTopGrad)"/>
+                    <!-- لمعة الخبز العلوية -->
+                    <ellipse cx="115" cy="27" rx="52" ry="11" fill="#fef3c7" opacity="0.42" transform="rotate(-6 115 27)"/>
+                    <!-- حافة الخبز السفلية المخبوزة -->
+                    <path d="M24,72 Q140,86 256,72 Q254,85 140,88 Q26,85 24,72 Z" fill="url(#bunRim)"/>
+                    <!-- حبات السمسم المحمصة -->
+                    <g fill="#fef9c3" stroke="#92400e" stroke-width="0.6">
+                        <ellipse cx="95" cy="30" rx="5" ry="2.4" transform="rotate(-18 95 30)"/>
+                        <ellipse cx="132" cy="22" rx="5.2" ry="2.4" transform="rotate(10 132 22)"/>
+                        <ellipse cx="168" cy="28" rx="5" ry="2.4" transform="rotate(24 168 28)"/>
+                        <ellipse cx="75" cy="46" rx="5" ry="2.3" transform="rotate(-25 75 46)"/>
+                        <ellipse cx="114" cy="42" rx="5.2" ry="2.4" transform="rotate(8 114 42)"/>
+                        <ellipse cx="152" cy="40" rx="5" ry="2.4" transform="rotate(-12 152 40)"/>
+                        <ellipse cx="192" cy="44" rx="5" ry="2.3" transform="rotate(28 192 44)"/>
+                        <ellipse cx="136" cy="54" rx="4.8" ry="2.2" transform="rotate(4 136 54)"/>
+                    </g>
+                </svg>
+            `,
+            // صوص خاص كريمي (تكساس / مايونيز متبل)
+            sauce: `
+                <svg viewBox="0 0 280 65" class="w-full h-full drop-shadow-[0_10px_10px_rgba(0,0,0,0.55)]">
+                    <defs>
+                        <linearGradient id="sauceGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#fed7aa"/>
+                            <stop offset="50%" stop-color="#fb923c"/>
+                            <stop offset="100%" stop-color="#ea580c"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M48,30 C75,14 205,14 232,30 C248,40 230,52 205,46 C192,43 185,56 170,54 C155,52 148,42 135,44 C120,46 112,58 95,53 C78,48 68,42 52,44 C36,46 34,38 48,30 Z" fill="url(#sauceGrad)"/>
+                    <path d="M68,26 Q140,18 212,26" stroke="#fff7ed" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.6"/>
+                    <circle cx="110" cy="32" r="2" fill="#9a3412" opacity="0.6"/>
+                    <circle cx="155" cy="30" r="2.2" fill="#9a3412" opacity="0.6"/>
+                    <circle cx="182" cy="36" r="1.8" fill="#9a3412" opacity="0.6"/>
+                </svg>
+            `,
+            // شريحة جبنة شيدر سايحة 3D
+            cheese: `
+                <svg viewBox="0 0 280 78" class="w-full h-full drop-shadow-[0_12px_12px_rgba(0,0,0,0.6)]">
+                    <defs>
+                        <linearGradient id="cheeseGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="45%" stop-color="#facc15"/>
+                            <stop offset="100%" stop-color="#d97706"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- شريحة الجبنة المنصهرة والذائبة على الأطراف -->
+                    <path d="M35,28 L140,10 L245,28 L254,44 C244,48 238,42 232,54 C226,66 216,66 210,52 C202,40 190,46 180,60 C170,72 158,72 150,56 C142,42 130,44 120,58 C110,70 98,68 90,54 C82,40 70,42 60,52 C50,62 36,56 28,42 Z" fill="url(#cheeseGrad)"/>
+                    <path d="M46,28 L140,13 L234,28" stroke="#fef9c3" stroke-width="3" fill="none" opacity="0.7"/>
+                </svg>
+            `,
+            // قطعة برجر لحم مشوي على الفحم مع علامات الشواء
+            patty: `
+                <svg viewBox="0 0 280 82" class="w-full h-full drop-shadow-[0_16px_16px_rgba(0,0,0,0.75)]">
+                    <defs>
+                        <radialGradient id="pattyTop" cx="45%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#7c2d12"/>
+                            <stop offset="65%" stop-color="#451a03"/>
+                            <stop offset="100%" stop-color="#270e02"/>
+                        </radialGradient>
+                        <linearGradient id="pattySide" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#5c210b"/>
+                            <stop offset="100%" stop-color="#1c0a00"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- سمك قطعة البرجر ثلاثي الأبعاد -->
+                    <path d="M26,38 C26,58 68,72 140,72 C212,72 254,58 254,38 L254,50 C254,70 212,80 140,80 C68,80 26,70 26,50 Z" fill="url(#pattySide)"/>
+                    <!-- سطح قطعة اللحم -->
+                    <ellipse cx="140" cy="38" rx="114" ry="26" fill="url(#pattyTop)"/>
+                    <!-- علامات الشواء الداكنة (Grill Marks) -->
+                    <g stroke="#180701" stroke-width="5.5" stroke-linecap="round" opacity="0.82">
+                        <line x1="72" y1="26" x2="102" y2="52"/>
+                        <line x1="108" y1="20" x2="144" y2="55"/>
+                        <line x1="146" y1="19" x2="182" y2="54"/>
+                        <line x1="184" y1="24" x2="212" y2="48"/>
+                    </g>
+                    <!-- لمعة العصارة المشوية -->
+                    <ellipse cx="122" cy="30" rx="35" ry="6" fill="#fb923c" opacity="0.22"/>
+                </svg>
+            `,
+            // أوراق خس خضراء طازجة ومموجة
+            lettuce: `
+                <svg viewBox="0 0 280 72" class="w-full h-full drop-shadow-[0_12px_12px_rgba(0,0,0,0.55)]">
+                    <defs>
+                        <linearGradient id="lettuceGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#bef264"/>
+                            <stop offset="50%" stop-color="#4ade80"/>
+                            <stop offset="100%" stop-color="#15803d"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M22,38 C16,24 38,16 56,22 C70,10 96,12 112,20 C128,8 156,8 172,20 C190,10 216,12 228,24 C248,18 266,28 258,42 C264,54 242,64 222,56 C206,66 180,64 166,54 C148,66 122,66 108,54 C90,64 64,64 50,54 C30,60 14,50 22,38 Z" fill="url(#lettuceGrad)"/>
+                    <path d="M42,38 Q90,26 140,38 T238,38" stroke="#ecfccb" stroke-width="2.5" fill="none" opacity="0.65"/>
+                </svg>
+            `,
+            // شرائح طماطم حمراء طازجة
+            tomato: `
+                <svg viewBox="0 0 280 68" class="w-full h-full drop-shadow-[0_12px_12px_rgba(0,0,0,0.6)]">
+                    <defs>
+                        <radialGradient id="tomGrad" cx="45%" cy="40%" r="60%">
+                            <stop offset="0%" stop-color="#f87171"/>
+                            <stop offset="70%" stop-color="#dc2626"/>
+                            <stop offset="100%" stop-color="#7f1d1d"/>
+                        </radialGradient>
+                    </defs>
+                    <!-- شريحة طماطم يسرى -->
+                    <g transform="translate(-38, 4)">
+                        <ellipse cx="140" cy="36" rx="68" ry="20" fill="#991b1b"/>
+                        <ellipse cx="140" cy="32" rx="68" ry="19" fill="url(#tomGrad)"/>
+                        <ellipse cx="140" cy="32" rx="54" ry="13" fill="#fca5a5" opacity="0.45"/>
+                        <circle cx="118" cy="31" r="2.5" fill="#fef08a"/>
+                        <circle cx="162" cy="31" r="2.5" fill="#fef08a"/>
+                    </g>
+                    <!-- شريحة طماطم يمنى -->
+                    <g transform="translate(42, 8)">
+                        <ellipse cx="140" cy="36" rx="68" ry="20" fill="#991b1b"/>
+                        <ellipse cx="140" cy="32" rx="68" ry="19" fill="url(#tomGrad)"/>
+                        <ellipse cx="140" cy="32" rx="54" ry="13" fill="#fca5a5" opacity="0.45"/>
+                        <circle cx="122" cy="32" r="2.5" fill="#fef08a"/>
+                        <circle cx="158" cy="32" r="2.5" fill="#fef08a"/>
+                    </g>
+                </svg>
+            `,
+            // شرائح خيار مخلل مقرمش وهالبينو
+            pickles: `
+                <svg viewBox="0 0 280 62" class="w-full h-full drop-shadow-[0_10px_10px_rgba(0,0,0,0.55)]">
+                    <g>
+                        <ellipse cx="92" cy="34" rx="42" ry="14" fill="#3f6212"/>
+                        <ellipse cx="92" cy="30" rx="42" ry="13" fill="#84cc16"/>
+                        <ellipse cx="92" cy="30" rx="30" ry="8" fill="#d9f99d" opacity="0.65"/>
+                    </g>
+                    <g>
+                        <ellipse cx="188" cy="36" rx="42" ry="14" fill="#3f6212"/>
+                        <ellipse cx="188" cy="32" rx="42" ry="13" fill="#84cc16"/>
+                        <ellipse cx="188" cy="32" rx="30" ry="8" fill="#d9f99d" opacity="0.65"/>
+                    </g>
+                    <g>
+                        <ellipse cx="140" cy="40" rx="38" ry="13" fill="#365314"/>
+                        <ellipse cx="140" cy="36" rx="38" ry="12" fill="#a3e635"/>
+                        <ellipse cx="140" cy="36" rx="26" ry="7" fill="#ecfccb" opacity="0.7"/>
+                    </g>
+                </svg>
+            `,
+            // قاعدة خبز البرجر السفلية
+            bunBottom: `
+                <svg viewBox="0 0 280 72" class="w-full h-full drop-shadow-[0_18px_18px_rgba(0,0,0,0.85)]">
+                    <defs>
+                        <linearGradient id="bunBotGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fde68a"/>
+                            <stop offset="40%" stop-color="#d97706"/>
+                            <stop offset="100%" stop-color="#78350f"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- جسم القاعدة -->
+                    <path d="M28,28 L252,28 L246,52 C242,64 205,68 140,68 C75,68 38,64 34,52 Z" fill="url(#bunBotGrad)"/>
+                    <!-- السطح الداخلي المحمص للخبز -->
+                    <ellipse cx="140" cy="28" rx="112" ry="18" fill="#fef3c7"/>
+                    <ellipse cx="140" cy="28" rx="98" ry="13" fill="#f59e0b" opacity="0.35"/>
+                </svg>
+            `,
+            // أسياخ مشويات (كباب / كفتة / شيش طاووق)
+            grillSkewer: `
+                <svg viewBox="0 0 280 78" class="w-full h-full drop-shadow-[0_15px_15px_rgba(0,0,0,0.75)]">
+                    <defs>
+                        <linearGradient id="meatChunk" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#b45309"/>
+                            <stop offset="50%" stop-color="#7c2d12"/>
+                            <stop offset="100%" stop-color="#3b0d02"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- السيخ المعدني -->
+                    <line x1="16" y1="40" x2="264" y2="40" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+                    <!-- قطع اللحم / الكفتة المشوية -->
+                    <rect x="46" y="20" width="42" height="38" rx="14" fill="url(#meatChunk)"/>
+                    <rect x="96" y="18" width="44" height="42" rx="15" fill="url(#meatChunk)"/>
+                    <rect x="148" y="18" width="44" height="42" rx="15" fill="url(#meatChunk)"/>
+                    <rect x="200" y="21" width="38" height="36" rx="13" fill="url(#meatChunk)"/>
+                    <!-- علامات الفحم -->
+                    <g stroke="#1c0701" stroke-width="3.5" stroke-linecap="round">
+                        <line x1="60" y1="24" x2="72" y2="54"/>
+                        <line x1="112" y1="22" x2="124" y2="56"/>
+                        <line x1="164" y1="22" x2="176" y2="56"/>
+                        <line x1="212" y1="24" x2="222" y2="52"/>
+                    </g>
+                </svg>
+            `,
+            // أرز بسمتي ذهبي بالمكسرات
+            goldenRice: `
+                <svg viewBox="0 0 280 78" class="w-full h-full drop-shadow-[0_16px_16px_rgba(0,0,0,0.75)]">
+                    <defs>
+                        <radialGradient id="riceGrad" cx="45%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="55%" stop-color="#eab308"/>
+                            <stop offset="100%" stop-color="#a16207"/>
+                        </radialGradient>
+                    </defs>
+                    <!-- قبة الأرز البسمتي -->
+                    <path d="M26,48 C34,14 95,10 140,10 C185,10 246,14 254,48 C254,66 205,72 140,72 C75,72 26,66 26,48 Z" fill="url(#riceGrad)"/>
+                    <!-- حبات أرز ومكسرات محمصة -->
+                    <g fill="#fef9c3" opacity="0.8">
+                        <ellipse cx="105" cy="28" rx="6" ry="2.2" transform="rotate(-15 105 28)"/>
+                        <ellipse cx="142" cy="24" rx="6" ry="2.2" transform="rotate(12 142 24)"/>
+                        <ellipse cx="176" cy="30" rx="6" ry="2.2" transform="rotate(-20 176 30)"/>
+                        <ellipse cx="124" cy="40" rx="6" ry="2.2" transform="rotate(8 124 40)"/>
+                        <ellipse cx="160" cy="42" rx="6" ry="2.2" transform="rotate(-10 160 42)"/>
+                    </g>
+                    <!-- لوز وزبيب -->
+                    <ellipse cx="132" cy="31" rx="7" ry="3.5" fill="#78350f"/>
+                    <ellipse cx="168" cy="35" rx="6" ry="3" fill="#451a03"/>
+                    <ellipse cx="96" cy="38" rx="6.5" ry="3.2" fill="#92400e"/>
+                </svg>
+            `,
+            // طاجن فخار صعيدي
+            clayTajine: `
+                <svg viewBox="0 0 280 80" class="w-full h-full drop-shadow-[0_18px_18px_rgba(0,0,0,0.85)]">
+                    <defs>
+                        <linearGradient id="clayGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#c2410c"/>
+                            <stop offset="55%" stop-color="#7c2d12"/>
+                            <stop offset="100%" stop-color="#431407"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M32,26 L248,26 L234,62 C228,72 190,76 140,76 C90,76 52,72 46,62 Z" fill="url(#clayGrad)"/>
+                    <ellipse cx="140" cy="26" rx="108" ry="16" fill="#9a3412" stroke="#fdba74" stroke-width="2.5"/>
+                    <ellipse cx="140" cy="26" rx="94" ry="11" fill="#450a0a"/>
+                </svg>
+            `,
+            // خبز صاج / عيش بلدي مقرمش
+            flatBread: `
+                <svg viewBox="0 0 280 68" class="w-full h-full drop-shadow-[0_14px_14px_rgba(0,0,0,0.75)]">
+                    <defs>
+                        <radialGradient id="flatGrad" cx="45%" cy="40%" r="65%">
+                            <stop offset="0%" stop-color="#fef3c7"/>
+                            <stop offset="65%" stop-color="#d97706"/>
+                            <stop offset="100%" stop-color="#78350f"/>
+                        </radialGradient>
+                    </defs>
+                    <ellipse cx="140" cy="38" rx="116" ry="22" fill="#78350f"/>
+                    <ellipse cx="140" cy="33" rx="116" ry="21" fill="url(#flatGrad)"/>
+                    <!-- فقاعات التحميص -->
+                    <circle cx="95" cy="30" r="6" fill="#92400e" opacity="0.45"/>
+                    <circle cx="155" cy="28" r="8" fill="#92400e" opacity="0.4"/>
+                    <circle cx="185" cy="36" r="5" fill="#92400e" opacity="0.45"/>
+                </svg>
+            `
+        };
+
+        // 3. قاعدة بيانات الوجبات بالأسعار وطبقات المكونات الـ 3D الحقيقية
+        const menuItems = [
+            {
+                id: 1,
+                name: 'برجر قوص الملكي دبل تشيز',
+                category: 'sandwiches',
+                price: 115,
+                oldPrice: 135,
+                weight: '220 جرام لحم صافي',
+                calories: '790 سعرة',
+                badge: 'الأكثر طلباً 🔥',
+                description: 'برجر لحم بقري مشوي على اللهب مع طبقة جبنة شيدر سايحة، خس طازج، طماطم، وصوص قوص الخاص في خبز البريوش.',
+                image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80',
+                layers: [
+                    { id: 'l1', name: 'خبز بريوش ذهبي بالسمسم', weight: 'قطعة علوية', note: 'مخبوز طازج ومدهون بالزبدة', art: 'bunTop', removable: false },
+                    { id: 'l2', name: 'صوص قوص المدخن الكريمي', weight: '35 جرام', note: 'خلطة التوابل والمدخن السرية', art: 'sauce', removable: true },
+                    { id: 'l3', name: 'شريحة جبنة شيدر حمراء سايحة', weight: '40 جرام', note: 'منصهرة مباشرة فوق اللحم الساخن', art: 'cheese', removable: true },
+                    { id: 'l4', name: 'قطعة برجر لحم بقري مشوي على اللهب', weight: '220 جرام', note: 'لحم بلدي صافي 100% بعصارة الشواء', art: 'patty', removable: false },
+                    { id: 'l5', name: 'أوراق خس كابوتشا مقرمش', weight: '30 جرام', note: 'طازج ومغسول يومياً', art: 'lettuce', removable: true },
+                    { id: 'l6', name: 'شرائح طماطم بلدي طازجة', weight: '40 جرام', note: 'نكهة منعشة ومتوازنة', art: 'tomato', removable: true },
+                    { id: 'l7', name: 'شرائح خيار مخلل مقرمش', weight: '25 جرام', note: 'مخلل قوص الخاص', art: 'pickles', removable: true },
+                    { id: 'l8', name: 'قاعدة خبز البريوش المحمص', weight: 'قطعة سفلية', note: 'محمصة لتحافظ على تماسك البرجر', art: 'bunBottom', removable: false }
+                ],
+                extras: [
+                    { id: 'ex_cheese', name: 'شريحة جبنة شيدر سايحة إضافية', price: 20, art: 'cheese' },
+                    { id: 'ex_patty', name: 'قطعة لحم برجر مشوي إضافية', price: 45, art: 'patty' },
+                    { id: 'ex_sauce', name: 'صوص تكساس باربكيو إضافي', price: 12, art: 'sauce' }
+                ]
+            },
+            {
+                id: 2,
+                name: 'تشيز برجر كلاسيك على الفحم',
+                category: 'sandwiches',
+                price: 95,
+                weight: '160 جرام لحم',
+                calories: '640 سعرة',
+                badge: 'سعر مميز',
+                description: 'سندوتش برجر كلاسيكي مشوي مع الجبنة الشيدر والخس والطماطم والمخلل في خبز طازج.',
+                image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80',
+                layers: [
+                    { id: 'l1', name: 'خبز برجر طري بالسمسم', weight: 'قطعة علوية', note: 'طازج من الفرن', art: 'bunTop', removable: false },
+                    { id: 'l2', name: 'جبنة شيدر صفراء ذائبة', weight: '30 جرام', note: 'طعم غني وكريمي', art: 'cheese', removable: true },
+                    { id: 'l3', name: 'برجر لحم مشوي على الفحم', weight: '160 جرام', note: 'متبل بالملح والفلفل الأسود', art: 'patty', removable: false },
+                    { id: 'l4', name: 'خس طازج وطماطم ومخلل', weight: '60 جرام', note: 'خضروات طازجة', art: 'lettuce', removable: true },
+                    { id: 'l5', name: 'قاعدة خبز البرجر المحمص', weight: 'قطعة سفلية', note: 'قاعدة متماسكة', art: 'bunBottom', removable: false }
+                ],
+                extras: [
+                    { id: 'ex_cheese', name: 'إضافة شريحة شيدر', price: 20, art: 'cheese' },
+                    { id: 'ex_sauce', name: 'صوص رانش أو باربكيو', price: 12, art: 'sauce' }
+                ]
+            },
+            {
+                id: 3,
+                name: 'سندوتش شاورما لحم سوري كبير',
+                category: 'sandwiches',
+                price: 85,
+                weight: 'خبز صاج محمص',
+                calories: '580 سعرة',
+                badge: 'الأكثر مبيعاً',
+                description: 'شرائح شاورما اللحم البتلو المتبلة مع البقدونس، الطماطم، وصوص الطحينة داخل خبز الصاج.',
+                image: 'https://images.unsplash.com/photo-1561651823-34feb02250e4?auto=format&fit=crop&w=500&q=80',
+                layers: [
+                    { id: 'l1', name: 'طبقة خبز صاج محمص على الجريل', weight: 'طبقة علوية', note: 'مقرمش من الخارج وطري من الداخل', art: 'flatBread', removable: false },
+                    { id: 'l2', name: 'صوص طحينة بالسمسم ودبس الرمان', weight: '45 جرام', note: 'نكهة شرقية أصيلة', art: 'sauce', removable: true },
+                    { id: 'l3', name: 'شرائح شاورما لحم بتلو مشوية', weight: '160 جرام', note: 'تتبيلة الشاورما السورية', art: 'grillSkewer', removable: false },
+                    { id: 'l4', name: 'خيار مخلل وطماطم وبقدونس', weight: '50 جرام', note: 'قرمشة وانتعاش', art: 'pickles', removable: true },
+                    { id: 'l5', name: 'قاعدة خبز الصاج المدهون بعصارة اللحم', weight: 'قاعدة سفلية', note: 'غنية بالنكهة', art: 'flatBread', removable: false }
+                ],
+                extras: [
+                    { id: 'ex_cheese', name: 'إضافة جبنة موتزاريلا سايحة', price: 18, art: 'cheese' },
+                    { id: 'ex_sauce', name: 'إكسترا صوص طحينة', price: 10, art: 'sauce' }
+                ]
+            },
+            {
+                id: 4,
+                name: 'حواوشي قوص البلدي باللحم والجبن',
+                category: 'sandwiches',
+                price: 65,
+                weight: 'رغيف بلدي كامل',
+                calories: '610 سعرة',
+                description: 'عيش بلدي مقرمش محشو باللحم المفروم المتبل والفلفل الحار والجبنة الرومي والموتزاريلا.',
+                image: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=500&q=80',
+                layers: [
+                    { id: 'l1', name: 'نصف رغيف بلدي مدهون بالسمن البلدي', weight: 'وجه مقرمش', note: 'مخبوز على الفحم والفرن', art: 'flatBread', removable: false },
+                    { id: 'l2', name: 'جبنة رومي قديمة وموتزاريلا ذائبة', weight: '50 جرام', note: 'ميكس جبن مطاطي', art: 'cheese', removable: true },
+                    { id: 'l3', name: 'خلطة لحم مفروم بلدي متبل', weight: '160 جرام', note: 'بهارات حواوشي قوص السرية', art: 'patty', removable: false },
+                    { id: 'l4', name: 'قاعدة الرغيف البلدي المقرمش', weight: 'قاعدة سفلية', note: 'متشربة بعصارة اللحم', art: 'flatBread', removable: false }
+                ],
+                extras: [
+                    { id: 'ex_cheese', name: 'دبل جبنة موتزاريلا ورومي', price: 15, art: 'cheese' },
+                    { id: 'ex_pickles', name: 'فلفل هالبينو حار', price: 10, art: 'pickles' }
+                ]
+            },
+            {
+                id: 5,
+                name: 'كباب بتلو مشوي على الفحم',
+                category: 'grills',
+                price: 260,
+                oldPrice: 290,
+                weight: 'ربع كيلو + أرز',
+                calories: '740 سعرة',
+                badge: 'تخصص المشويات',
+                description: 'قطع لحم بتلو طازج متبل بخلطة قوص السرية مشوية على الفحم مع أرز بسمتي وسلطات.',
+                image: 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=500&q=80',
+                layers: [
+                    { id: 'l1', name: 'صوص طحينة بالسمسم المحمص', weight: '50 جرام', note: 'تقدم مع المشويات', art: 'sauce', removable: true },
+                    { id: 'l2', name: 'أسياخ لحم بتلو مشوي على الفحم', weight: '250 جرام صافي', note: 'متبل 24 ساعة بخلطة قوص', art: 'grillSkewer', removable: false },
+                    { id: 'l3', name: 'طماطم وخضروات مشوية على السيخ', weight: '70 جرام', note: 'نكهة الشواء المدخنة', art: 'tomato', removable: true },
+                    { id: 'l4', name: 'أرز بسمتي ذهبي بالمكسرات', weight: '200 جرام', note: 'مطهو بالمرق والزعفران', art: 'goldenRice', removable: false },
+                    { id: 'l5', name: 'عيش بلدي محمص بالفرن', weight: 'قاعدة التقديم', note: 'يمتص عصارة المشويات', art: 'flatBread', removable: false }
+                ],
+                extras: [
+                    { id: 'ex_skewer', name: 'سيخ كفتة ضاني إضافي', price: 65, art: 'grillSkewer' },
+                    { id: 'ex_sauce', name: 'علبة طحينة إضافية', price: 15, art: 'sauce' }
+                ]
+            },
+            {
+                id: 6,
+                name: 'كفتة الحاتي الضاني الفاخرة',
+                category: 'grills',
+                price: 185,
+                weight: 'ربع كيلو + أرز',
+                calories: '690 سعرة',
+                badge: 'طازج يومياً',
+                description: 'كفتة لحم ضاني مفروم على السيخ مع طحينة، سلطة بلدي، وعيش بلدي ساخن.',
+                image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80',
+                layers: [
+                    { id: 'l1', name: 'صوص طحينة بالكمون والليمون', weight: '50 جرام', note: 'تحضير يومي', art: 'sauce', removable: true },
+                    { id: 'l2', name: 'أسياخ كفتة ضاني مشوية على الفحم', weight: '250 جرام', note: 'لحم ضاني مفروم طازج', art: 'grillSkewer', removable: false },
+                    { id: 'l3', name: 'سلطة خضراء بلدي طازجة', weight: '90 جرام', note: 'خيار، طماطم، جرجير', art: 'lettuce', removable: true },
+                    { id: 'l4', name: 'أرز بسمتي مبهر وعيش بلدي', weight: '180 جرام', note: 'قاعدة الطبق الساخن', art: 'goldenRice', removable: false }
+                ],
+                extras: [
+                    { id: 'ex_skewer', name: 'سيخ كفتة إضافي', price: 60, art: 'grillSkewer' }
+                ]
+            },
+            {
+                id: 7,
+                name: 'طاجن لحمة بالبصل المكرمل (فخار)',
+                category: 'tajines',
+                price: 195,
+                weight: 'طاجن فخار كبير',
+                calories: '780 سعرة',
+                badge: 'تخصص صعيدي',
+                description: 'مكعبات لحم موزة دايبة في الفرن الصعيدي مع البصل المكرمل والبهارات الشرقية.',
+                image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=500&q=80',
+                layers: [
+                    { id: 'l1', name: 'غلاف عجين مخبوز بالسمسم', weight: 'غطاء مقرمش', note: 'يحبس البخار والنكهة بالداخل', art: 'flatBread', removable: true },
+                    { id: 'l2', name: 'مكعبات لحم موزة بتلو دايبة', weight: '250 جرام', note: 'تسوية 3 ساعات في الفرن', art: 'patty', removable: false },
+                    { id: 'l3', name: 'صوص البصل المكرمل والتوابل', weight: '150 جرام', note: 'نكهة صعيدية غنية', art: 'sauce', removable: false },
+                    { id: 'l4', name: 'طاجن فخار قناوي أصلي ساخن', weight: 'وعاء الفخار', note: 'يحتفظ بالحرارة لأطول وقت', art: 'clayTajine', removable: false }
+                ],
+                extras: [
+                    { id: 'ex_rice', name: 'طبق أرز بسمتي جانبي', price: 35, art: 'goldenRice' }
+                ]
+            },
+            {
+                id: 8,
+                name: 'صينية لمّة العيلة الملكية',
+                category: 'family',
+                price: 650,
+                oldPrice: 720,
+                weight: 'تكفي 4 - 5 أفراد',
+                calories: '2450 سعرة',
+                badge: 'توفير 70 ج.م',
+                description: 'تشكيلة فاخرة من الكباب، الكفتة، الشيش طاووق، 4 حواوشي، أرز بسمتي كبير، و6 سلطات.',
+                image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=500&q=80',
+                layers: [
+                    { id: 'l1', name: 'أسياخ كباب وكفتة وشيش طاووق', weight: '1000 جرام مشويات', note: 'تشكيلة مشويات قوص الفاخرة', art: 'grillSkewer', removable: false },
+                    { id: 'l2', name: '4 أرباع حواوشي بلدي بالجبن', weight: '350 جرام', note: 'مقرمش ومحشو لحم بلدي', art: 'cheese', removable: false },
+                    { id: 'l3', name: 'فرش أرز بسمتي ملكي بالمكسرات', weight: '600 جرام', note: 'يكفي 5 أفراد براحة', art: 'goldenRice', removable: false },
+                    { id: 'l4', name: '6 أطباق سلطات وطحينة ومخلل', weight: 'مقبلات الصينية', note: 'طحينة، بابا غنوج، مخلل', art: 'sauce', removable: false }
+                ],
+                extras: [
+                    { id: 'ex_skewer', name: 'ربع كيلو كفتة مشوية إضافي', price: 140, art: 'grillSkewer' }
+                ]
+            },
+            {
+                id: 9,
+                name: 'تشكيلة مقبلات قوص (طحينة، بابا غنوج، مخلل)',
+                category: 'sides',
+                price: 45,
+                weight: '3 أطباق متنوعة',
+                calories: '310 سعرة',
+                description: 'سلطة طحينة بالسمسم المحمص، بابا غنوج مشوي على الفحم، ومخللات بلدي.',
+                image: 'https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=500&q=80',
+                layers: [
+                    { id: 'l1', name: 'سلطة طحينة بالسمسم المحمص', weight: '120 جرام', note: 'تحضير يومي طازج', art: 'sauce', removable: false },
+                    { id: 'l2', name: 'مخلل بلدي مشكل مقرمش', weight: '100 جرام', note: 'خيار، لفت، جزر، زيتون', art: 'pickles', removable: false },
+                    { id: 'l3', name: 'خبز بلدي محمص للتغميس', weight: 'رغيفين', note: 'مخبوز طازجاً', art: 'flatBread', removable: false }
+                ],
+                extras: []
+            }
+        ];
+
+        // حالة التطبيق
+        let activeCategory = 'all';
+        let searchQuery = '';
+        let cart = [];
+
+        // حالة نافذة عرض المكونات 3D
+        let currentModalDish = null;
+        let currentModalSize = 'regular';
+        let explodePercent = 100;
+        let removedLayerIds = new Set();
+        let selectedExtraIds = new Set();
+        let highlightedLayerIndex = -1;
+
+        // 4. رسم أزرار الأقسام
+        function renderCategories() {
+            const container = document.getElementById('categoryFilters');
+            container.innerHTML = categories.map(cat => {
+                const isActive = activeCategory === cat.id;
+                return `
+                    <button 
+                        onclick="setCategory('${cat.id}')"
+                        class="flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+                            isActive 
+                            ? 'bg-gradient-to-l from-amber-500 to-orange-600 text-white shadow-lg shadow-orange-600/30 scale-105' 
+                            : 'bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10'
+                        }"
+                    >
+                        <i class="fa-solid ${cat.icon}"></i>
+                        <span>${cat.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setCategory(catId) {
+            activeCategory = catId;
+            const catObj = categories.find(c => c.id === catId);
+            document.getElementById('currentSectionTitle').textContent = catId === 'all' ? 'جميع الوجبات والسندوتشات' : catObj.name;
+            renderCategories();
+            renderMenu();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            document.getElementById('searchInputDesktop').value = val;
+            document.getElementById('searchInputMobile').value = val;
+            renderMenu();
+        }
+
+        function resetFilters() {
+            activeCategory = 'all';
+            searchQuery = '';
+            document.getElementById('searchInputDesktop').value = '';
+            document.getElementById('searchInputMobile').value = '';
+            document.getElementById('sortSelect').value = 'default';
+            setCategory('all');
+        }
+
+        // رسم دليل مطاعم مركز قوص - محافظة قنا
+        function renderQousRestaurants(filterText = '') {
+            const grid = document.getElementById('qousRestaurantsGrid');
+            if (!grid) return;
+
+            const q = filterText.trim().toLowerCase();
+            const filtered = qousRestaurants.filter(r =>
+                r.name.toLowerCase().includes(q) ||
+                r.address.toLowerCase().includes(q) ||
+                r.specialty.toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-10 bg-white/5 rounded-3xl border border-white/10">
+                        <p class="text-sm font-bold text-slate-300">لا يوجد مطعم مطابق لبحثك في مركز قوص</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(rest => `
+                <div class="card-3d rounded-3xl p-5 flex flex-col justify-between relative overflow-hidden ${rest.featured ? 'border-amber-500/50 ring-1 ring-amber-500/30' : ''}">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full text-[11px] font-extrabold ${rest.featured ? 'bg-amber-500 text-black' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">
+                                ${rest.badge}
+                            </span>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/5 text-amber-400 text-xs font-black">
+                                <i class="fa-solid fa-star text-[11px]"></i> ${rest.rating}
+                            </span>
+                        </div>
+
+                        <h4 class="text-lg font-black text-white mb-1">${rest.name}</h4>
+                        <p class="text-xs font-bold text-amber-400/90 mb-3">${rest.specialty}</p>
+
+                        <div class="space-y-2 text-xs text-slate-300 border-t border-white/10 pt-3">
+                            <div class="flex items-start gap-2">
+                                <i class="fa-solid fa-location-dot text-amber-500 mt-0.5 shrink-0"></i>
+                                <span>${rest.address}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa-regular fa-clock text-emerald-400 shrink-0"></i>
+                                <span>${rest.hours}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-3 border-t border-white/10 flex items-center gap-2">
+                        ${rest.featured ? `
+                            <a href="#menuSection" class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-l from-amber-500 to-orange-600 text-white font-black text-xs text-center shadow-lg shadow-orange-600/25">
+                                <i class="fa-solid fa-burger ml-1"></i> تصفح المنيو 3D
+                            </a>
+                        ` : ''}
+                        ${rest.phone ? `
+                            <a href="tel:${rest.phone}" class="${rest.featured ? 'px-3.5' : 'flex-1'} py-2.5 rounded-xl bg-white/10 hover:bg-emerald-500/20 hover:text-emerald-300 text-white font-bold text-xs text-center border border-white/10 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-phone"></i>
+                                <span dir="ltr">${rest.phone}</span>
+                            </a>
+                        ` : `
+                            <span class="flex-1 py-2.5 rounded-xl bg-white/5 text-slate-400 font-bold text-xs text-center border border-white/5">
+                                متاح بالفرع في قوص
+                            </span>
+                        `}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 5. رسم بطاقات الوجبات 3D
+        function renderMenu() {
+            const sortBy = document.getElementById('sortSelect').value;
+            let filtered = menuItems.filter(item => {
+                const matchesCat = activeCategory === 'all' || item.category === activeCategory;
+                const matchesSearch = item.name.toLowerCase().includes(searchQuery) || item.description.toLowerCase().includes(searchQuery);
+                return matchesCat && matchesSearch;
+            });
+
+            if (sortBy === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+            else if (sortBy === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+
+            const menuGrid = document.getElementById('menuGrid');
+            const emptyState = document.getElementById('emptyState');
+            document.getElementById('itemsCountLabel').textContent = `${filtered.length} صنف متاح`;
+
+            if (filtered.length === 0) {
+                menuGrid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            menuGrid.innerHTML = filtered.map(item => `
+                <div class="perspective-container h-full">
+                    <article 
+                        onclick="openIngredientModal(${item.id})"
+                        class="card-3d rounded-3xl p-4 sm:p-5 flex flex-col justify-between h-full relative group select-none cursor-pointer"
+                        onmousemove="handle3DTilt(event, this)"
+                        onmouseleave="reset3DTilt(this)"
+                    >
+                        <div class="card-glare"></div>
+
+                        <div>
+                            <div class="relative mb-4">
+                                ${item.badge ? `
+                                    <span class="absolute top-3 right-3 z-20 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-amber-400/40 text-amber-300 text-[11px] font-extrabold layer-z-20">
+                                        ${item.badge}
+                                    </span>
+                                ` : ''}
+
+                                <span class="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full bg-amber-500 text-black text-[10px] font-black shadow-lg flex items-center gap-1 layer-z-30 group-hover:scale-105 transition-transform">
+                                    <i class="fa-solid fa-burger"></i>
+                                    <span>مكوناته 3D</span>
+                                </span>
+
+                                <div class="w-full h-44 rounded-2xl overflow-hidden bg-[#0e1015] border border-white/10 relative layer-z-20 plate-float shadow-xl">
+                                    <img 
+                                        src="${item.image}" 
+                                        alt="${item.name}" 
+                                        class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                        onerror="this.src='https://placehold.co/500x350/181b22/f59e0b?text=${encodeURIComponent(item.name)}'"
+                                    >
+                                    <div class="absolute inset-0 bg-gradient-to-t from-[#12151b] via-transparent to-transparent opacity-70"></div>
+                                </div>
+
+                                <!-- شارة السعر 3D -->
+                                <div class="absolute -bottom-3 left-3 z-30 price-badge-3d px-4 py-1.5 rounded-2xl flex items-baseline gap-1 text-white">
+                                    ${item.oldPrice ? `<span class="text-[11px] line-through text-amber-100/80 ml-1">${item.oldPrice}</span>` : ''}
+                                    <span class="text-xl sm:text-2xl font-black tracking-tight">${item.price}</span>
+                                    <span class="text-xs font-extrabold">ج.م</span>
+                                </div>
+                            </div>
+
+                            <div class="pt-2 layer-z-10">
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="text-[11px] font-bold text-amber-400/90 bg-amber-500/10 px-2.5 py-0.5 rounded-lg">
+                                        <i class="fa-solid fa-weight-hanging ml-1 text-[10px]"></i>${item.weight}
+                                    </span>
+                                    <span class="text-[10px] text-amber-300 font-bold">
+                                        <i class="fa-solid fa-eye ml-1"></i>اضغط لرؤية المكونات
+                                    </span>
+                                </div>
+                                <h4 class="text-lg font-black text-white group-hover:text-amber-400 transition-colors leading-snug mb-2">
+                                    ${item.name}
+                                </h4>
+                                <p class="text-xs text-slate-400 leading-relaxed line-clamp-2 mb-4">
+                                    ${item.description}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-white/5 flex items-center justify-between gap-2 layer-z-30">
+                            <button 
+                                onclick="event.stopPropagation(); openIngredientModal(${item.id})"
+                                class="py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                                <i class="fa-solid fa-layer-group"></i>
+                                <span>شوف من جوه 3D</span>
+                            </button>
+
+                            <button 
+                                onclick="event.stopPropagation(); addToCart(${item.id})"
+                                class="flex-1 py-2.5 px-3 rounded-xl bg-white/10 hover:bg-gradient-to-l hover:from-amber-500 hover:to-orange-600 text-white font-bold text-xs sm:text-sm border border-white/10 hover:border-transparent shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                                <i class="fa-solid fa-cart-plus"></i>
+                                <span>أضف للسلة</span>
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            `).join('');
+        }
+
+        // 6. حركة الإمالة 3D على البطاقات
+        function handle3DTilt(e, card) {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const rotateX = ((y - rect.height / 2) / (rect.height / 2)) * -10;
+            const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 10;
+            card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+            const glare = card.querySelector('.card-glare');
+            if (glare) {
+                glare.style.background = `radial-gradient(circle at ${(x / rect.width) * 100}% ${(y / rect.height) * 100}%, rgba(255, 255, 255, 0.2), transparent 65%)`;
+            }
+        }
+
+        function reset3DTilt(card) {
+            card.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+        }
+
+        // =========================================================================
+        // 7. محرك عرض مكونات السندوتش / الوجبة من الداخل بصور 3D واقعية
+        // =========================================================================
+        function openIngredientModal(itemId) {
+            const dish = menuItems.find(i => i.id === itemId);
+            if (!dish) return;
+
+            currentModalDish = dish;
+            currentModalSize = 'regular';
+            explodePercent = 100;
+            removedLayerIds = new Set();
+            selectedExtraIds = new Set();
+            highlightedLayerIndex = -1;
+
+            document.getElementById('modalDishName').textContent = dish.name;
+            document.getElementById('modalCaloriesBadge').innerHTML = `<i class="fa-solid fa-fire"></i> ${dish.calories || '650 سعرة'}`;
+            document.getElementById('explodeSlider').value = 100;
+            document.getElementById('explodePercentLabel').textContent = 'مفكك 100%';
+            updateModeButtons(100);
+
+            render3DFoodStack();
+            renderModalIngredientsList();
+            renderModalExtrasList();
+            selectModalSize('regular');
+
+            const modal = document.getElementById('ingredientModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeIngredientModal() {
+            const modal = document.getElementById('ingredientModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            currentModalDish = null;
+        }
+
+        function updateModeButtons(val) {
+            const btnExploded = document.getElementById('btnModeExploded');
+            const btnAssembled = document.getElementById('btnModeAssembled');
+            if (val >= 50) {
+                btnExploded.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-500 text-black';
+                btnAssembled.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-300 hover:text-white';
+            } else {
+                btnAssembled.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-500 text-black';
+                btnExploded.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-300 hover:text-white';
+            }
+        }
+
+        function setExplodeLevel(val) {
+            explodePercent = Number(val);
+            document.getElementById('explodeSlider').value = explodePercent;
+            document.getElementById('explodePercentLabel').textContent = explodePercent === 0 ? 'سندوتش مُجمّع' : `مفكك ${explodePercent}%`;
+            updateModeButtons(explodePercent);
+            positionFoodLayers();
+        }
+
+        function handleExplodeSlider(val) {
+            explodePercent = Number(val);
+            document.getElementById('explodePercentLabel').textContent = explodePercent === 0 ? 'سندوتش مُجمّع' : `مفكك ${explodePercent}%`;
+            updateModeButtons(explodePercent);
+            positionFoodLayers();
+        }
+
+        // الحصول على جميع الطبقات النشطة حالياً (الأساسية + الإضافات المختارة)
+        function getActiveVisualLayers() {
+            if (!currentModalDish) return [];
+            const activeBase = currentModalDish.layers.filter(l => !removedLayerIds.has(l.id));
+            const activeExtras = (currentModalDish.extras || [])
+                .filter(ex => selectedExtraIds.has(ex.id))
+                .map(ex => ({
+                    id: ex.id,
+                    name: `${ex.name} (إضافة)`,
+                    weight: `+${ex.price} ج.م`,
+                    art: ex.art,
+                    isExtra: true
+                }));
+
+            // إدراج الإضافات في منتصف السندوتش (بعد الطبقة الأولى مباشرة)
+            if (activeExtras.length > 0 && activeBase.length > 1) {
+                return [activeBase[0], ...activeExtras, ...activeBase.slice(1)];
+            }
+            return [...activeExtras, ...activeBase];
+        }
+
+        // رسم طبقات الطعام 3D الواقعية داخل المسرح
+        function render3DFoodStack() {
+            const canvas = document.getElementById('foodLayersCanvas');
+            if (!canvas || !currentModalDish) return;
+
+            const layers = getActiveVisualLayers();
+            const total = layers.length;
+
+            canvas.innerHTML = layers.map((layer, index) => {
+                // zIndex: الطبقة العلوية (index 0) تكون الأعلى
+                const zIndex = (total - index) * 10;
+                const svgGraphic = foodArt3D[layer.art] || foodArt3D.patty;
+                const isSideRight = index % 2 === 0;
+
+                return `
+                    <div 
+                        id="food-layer-node-${index}"
+                        onclick="highlightFoodLayer(${index})"
+                        style="z-index: ${zIndex};"
+                        class="food-layer-node absolute w-48 sm:w-56 h-20 flex items-center justify-center cursor-pointer group"
+                    >
+                        <!-- رسمة المكون ثلاثي الأبعاد -->
+                        <div class="w-full h-full layer-floating transition-transform duration-300 group-hover:scale-105" style="animation-delay: ${index * 0.25}s;">
+                            ${svgGraphic}
+                        </div>
+
+                        <!-- بطاقة اسم المكون المربوطة بخط مؤشر -->
+                        <div 
+                            id="food-callout-${index}"
+                            class="flex items-center gap-1.5 absolute ${isSideRight ? 'left-[92%] sm:left-[96%]' : 'right-[92%] sm:right-[96%] flex-row-reverse'} bg-[#141822]/95 border ${layer.isExtra ? 'border-emerald-400/60' : 'border-amber-500/45'} px-2.5 py-1 rounded-xl shadow-xl whitespace-nowrap pointer-events-none transition-opacity duration-300"
+                        >
+                            <span class="w-2 h-2 rounded-full ${layer.isExtra ? 'bg-emerald-400' : 'bg-amber-400'} shrink-0"></span>
+                            <div class="${isSideRight ? 'text-right' : 'text-left'}">
+                                <span class="block text-[10px] sm:text-[11px] font-black text-white leading-tight">${layer.name}</span>
+                                <span class="block text-[9px] text-amber-300 font-bold">${layer.weight}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            positionFoodLayers();
+        }
+
+        // حساب المسافات الرأسية بين طبقات السندوتش عند التفكيك أو التجميع
+        function positionFoodLayers() {
+            const layers = getActiveVisualLayers();
+            const total = layers.length;
+            if (total === 0) return;
+
+            // المسافة بين الطبقات: عند التجميع (0%) تتداخل الطبقات لتبدو كسندوتش كامل، وعند التفكيك (100%) تتباعد بوضوح
+            const assembledSpacing = Math.min(18, 110 / total);
+            const explodedSpacing = Math.min(44, 285 / total);
+            const currentSpacing = assembledSpacing + (explodePercent / 100) * (explodedSpacing - assembledSpacing);
+
+            const centerIndex = (total - 1) / 2;
+
+            layers.forEach((layer, index) => {
+                const node = document.getElementById(`food-layer-node-${index}`);
+                const callout = document.getElementById(`food-callout-${index}`);
+                if (!node) return;
+
+                const offsetY = (index - centerIndex) * currentSpacing;
+                const isHighlighted = highlightedLayerIndex === index;
+                const scale = isHighlighted ? 1.12 : 1;
+
+                node.style.transform = `translateY(${offsetY}px) scale(${scale})`;
+
+                if (callout) {
+                    // إظهار البطاقات التوضيحية بوضوح عند التفكيك أو عند تحديد طبقة معينة
+                    callout.style.opacity = (explodePercent > 30 || isHighlighted) ? '1' : '0';
+                }
+            });
+        }
+
+        function highlightFoodLayer(index) {
+            highlightedLayerIndex = highlightedLayerIndex === index ? -1 : index;
+            positionFoodLayers();
+        }
+
+        // رسم قائمة المكونات الأساسية مع زر إزالة/إعادة المكون
+        function renderModalIngredientsList() {
+            if (!currentModalDish) return;
+            const list = document.getElementById('modalIngredientsList');
+
+            list.innerHTML = currentModalDish.layers.map(layer => {
+                const isRemoved = removedLayerIds.has(layer.id);
+                return `
+                    <div class="p-2.5 rounded-2xl border transition flex items-center justify-between gap-2 ${
+                        isRemoved 
+                        ? 'bg-red-500/5 border-red-500/20 opacity-60' 
+                        : 'bg-white/5 border-white/10'
+                    }">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-11 h-8 shrink-0">
+                                ${foodArt3D[layer.art] || ''}
+                            </div>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-black ${isRemoved ? 'line-through text-slate-400' : 'text-white'} truncate">${layer.name}</h5>
+                                <p class="text-[10px] text-slate-400 truncate">${layer.note}</p>
+                            </div>
+                        </div>
+
+                        ${layer.removable ? `
+                            <button 
+                                onclick="toggleBaseIngredient('${layer.id}')"
+                                class="px-2.5 py-1 rounded-xl text-[11px] font-bold shrink-0 transition cursor-pointer ${
+                                    isRemoved 
+                                    ? 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30' 
+                                    : 'bg-white/10 text-slate-300 hover:bg-red-500/20 hover:text-red-300'
+                                }"
+                            >
+                                ${isRemoved ? '<i class="fa-solid fa-rotate-left ml-1"></i>إرجاع' : '<i class="fa-solid fa-trash-can ml-1"></i>بدون'}
+                            </button>
+                        ` : `
+                            <span class="text-[10px] font-bold text-amber-400/80 bg-amber-500/10 px-2 py-0.5 rounded-lg shrink-0">أساسي</span>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleBaseIngredient(layerId) {
+            if (removedLayerIds.has(layerId)) {
+                removedLayerIds.delete(layerId);
+            } else {
+                removedLayerIds.add(layerId);
+            }
+            renderModalIngredientsList();
+            render3DFoodStack();
+        }
+
+        // رسم الإضافات الاختيارية
+        function renderModalExtrasList() {
+            if (!currentModalDish) return;
+            const container = document.getElementById('modalExtrasList');
+            const extras = currentModalDish.extras || [];
+
+            if (extras.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500">هذا الصنف متكامل ولا يحتاج إضافات.</p>`;
+                return;
+            }
+
+            container.innerHTML = extras.map(ex => {
+                const isChecked = selectedExtraIds.has(ex.id);
+                return `
+                    <button 
+                        onclick="toggleExtraTopping('${ex.id}')"
+                        class="w-full p-2.5 rounded-2xl border text-right transition flex items-center justify-between gap-2 cursor-pointer ${
+                            isChecked 
+                            ? 'bg-emerald-500/15 border-emerald-400 text-white' 
+                            : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-300'
+                        }"
+                    >
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-10 h-7 shrink-0">${foodArt3D[ex.art] || ''}</div>
+                            <span class="text-xs font-bold truncate">${ex.name}</span>
+                        </div>
+                        <span class="text-xs font-black text-emerald-400 shrink-0">+${ex.price} ج.م</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleExtraTopping(extraId) {
+            if (selectedExtraIds.has(extraId)) {
+                selectedExtraIds.delete(extraId);
+            } else {
+                selectedExtraIds.add(extraId);
+            }
+            renderModalExtrasList();
+            render3DFoodStack();
+            updateModalCalculatedPrice();
+        }
+
+        function selectModalSize(size) {
+            if (!currentModalDish) return;
+            currentModalSize = size;
+
+            const regularPrice = currentModalDish.price;
+            const jumboPrice = Math.round((regularPrice * 1.35) / 5) * 5;
+
+            document.getElementById('regularWeightHint').textContent = currentModalDish.weight;
+            document.getElementById('regularPriceTag').textContent = `${regularPrice} ج.م`;
+            document.getElementById('jumboPriceTag').textContent = `${jumboPrice} ج.م`;
+
+            const regBtn = document.getElementById('sizeRegularBtn');
+            const jumboBtn = document.getElementById('sizeJumboBtn');
+
+            if (size === 'regular') {
+                regBtn.className = 'p-3 rounded-2xl border border-amber-500 bg-amber-500/15 text-white text-right transition cursor-pointer flex items-center justify-between';
+                jumboBtn.className = 'p-3 rounded-2xl border border-white/10 bg-white/5 text-slate-300 text-right transition cursor-pointer flex items-center justify-between';
+            } else {
+                jumboBtn.className = 'p-3 rounded-2xl border border-amber-500 bg-amber-500/15 text-white text-right transition cursor-pointer flex items-center justify-between';
+                regBtn.className = 'p-3 rounded-2xl border border-white/10 bg-white/5 text-slate-300 text-right transition cursor-pointer flex items-center justify-between';
+            }
+
+            updateModalCalculatedPrice();
+        }
+
+        function updateModalCalculatedPrice() {
+            if (!currentModalDish) return;
+            const basePrice = currentModalSize === 'jumbo' 
+                ? Math.round((currentModalDish.price * 1.35) / 5) * 5 
+                : currentModalDish.price;
+
+            let extrasTotal = 0;
+            (currentModalDish.extras || []).forEach(ex => {
+                if (selectedExtraIds.has(ex.id)) extrasTotal += ex.price;
+            });
+
+            document.getElementById('modalFinalPrice').textContent = basePrice + extrasTotal;
+        }
+
+        function addModalDishToCart() {
+            if (!currentModalDish) return;
+            const finalPrice = Number(document.getElementById('modalFinalPrice').textContent);
+
+            let notes = [];
+            if (currentModalSize === 'jumbo') notes.push('جامبو');
+            if (selectedExtraIds.size > 0) {
+                const extraNames = (currentModalDish.extras || [])
+                    .filter(e => selectedExtraIds.has(e.id))
+                    .map(e => e.name);
+                notes.push(`+ ${extraNames.join('، ')}`);
+            }
+            if (removedLayerIds.size > 0) {
+                const removedNames = currentModalDish.layers
+                    .filter(l => removedLayerIds.has(l.id))
+                    .map(l => `بدون ${l.name}`);
+                notes.push(removedNames.join('، '));
+            }
+
+            const customTitle = notes.length > 0 
+                ? `${currentModalDish.name} (${notes.join(' | ')})` 
+                : currentModalDish.name;
+
+            addToCart(currentModalDish.id, customTitle, finalPrice);
+            closeIngredientModal();
+        }
+
+        // =========================================================================
+        // 8. إدارة سلة الطلبات (Cart Drawer)
+        // =========================================================================
+        function addToCart(itemId, customName = null, customPrice = null) {
+            const item = menuItems.find(i => i.id === itemId);
+            if (!item) return;
+
+            const finalName = customName || item.name;
+            const finalPrice = customPrice || item.price;
+            const cartKey = `${itemId}_${finalName}`;
+
+            const existing = cart.find(c => c.cartKey === cartKey);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...item, cartKey, name: finalName, price: finalPrice, qty: 1 });
+            }
+
+            updateCartUI();
+            showToast(finalName, `${finalPrice} ج.م`);
+        }
+
+        function updateQuantity(cartKey, delta) {
+            const idx = cart.findIndex(c => c.cartKey === cartKey);
+            if (idx === -1) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const delivery = subtotal > 0 ? 20 : 0;
+            const grandTotal = subtotal + delivery;
+
+            document.getElementById('cartCountBadge').textContent = totalItems;
+            document.getElementById('headerTotalPrice').textContent = `${subtotal} ج.م`;
+            document.getElementById('cartSubtotal').textContent = `${subtotal} ج.م`;
+            document.getElementById('cartDelivery').textContent = `${delivery} ج.م`;
+            document.getElementById('cartGrandTotal').textContent = `${grandTotal} ج.م`;
+            document.getElementById('modalTotalAmount').textContent = `${grandTotal} ج.م`;
+
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            checkoutBtn.disabled = cart.length === 0;
+
+            const container = document.getElementById('cartItemsContainer');
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center text-2xl text-slate-500 mb-3">
+                            <i class="fa-solid fa-cart-arrow-down"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-300">السلة فارغة حالياً</p>
+                        <p class="text-xs text-slate-500 mt-1">اختر وجبتك المفضلة من المنيو وأضفها للسلة</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl p-3">
+                    <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <h5 class="text-xs sm:text-sm font-bold text-white leading-snug">${item.name}</h5>
+                        <p class="text-xs text-amber-400 font-extrabold mt-1">${item.price * item.qty} ج.م</p>
+                        <div class="flex items-center gap-2 mt-2">
+                            <button onclick="updateQuantity('${item.cartKey}', -1)" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-red-500/20 hover:text-red-400 text-white text-xs flex items-center justify-center cursor-pointer">
+                                <i class="fa-solid fa-minus"></i>
+                            </button>
+                            <span class="text-xs font-black w-6 text-center">${item.qty}</span>
+                            <button onclick="updateQuantity('${item.cartKey}', 1)" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-amber-500/20 hover:text-amber-400 text-white text-xs flex items-center justify-center cursor-pointer">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleCartDrawer() {
+            const drawer = document.getElementById('cartDrawer');
+            const overlay = document.getElementById('cartOverlay');
+            const isOpen = !drawer.classList.contains('-translate-x-full');
+            if (isOpen) {
+                drawer.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            } else {
+                drawer.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            }
+        }
+
+        function openCheckoutModal() {
+            toggleCartDrawer();
+            const modal = document.getElementById('checkoutModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkoutModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            closeCheckoutModal();
+            cart = [];
+            updateCartUI();
+            showToast('تم إرسال طلبك بنجاح لمطعم قوص الجديد! 🎉', 'سيصلك المندوب في أسرع وقت');
+        }
+
+        let toastTimeout;
+        function showToast(title, sub) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastSub').textContent = sub;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2600);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderMenu();
+            renderQousRestaurants();
+            updateCartUI();
+        });
+    </script>
+</body>
+</html>
